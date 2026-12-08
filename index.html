@@ -1,109 +1,1115 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10131b"><title>CineBot - Prueba de micrófono</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070B16">
+<title>CineBot - Asistente de películas</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10131b;color:#f4f6fb;font:16px system-ui,sans-serif;display:flex;justify-content:center}
-main{width:min(100%,560px);padding:22px 16px 40px}.head{display:flex;gap:12px;align-items:center;margin-bottom:18px}
-.logo{background:#263b61;border-radius:14px;padding:12px;font-size:24px}h1{font-size:20px;margin:0}.muted{color:#aab3c5;font-size:13px}
-.card{background:#1a2030;border:1px solid #30394d;border-radius:17px;padding:15px;margin:12px 0}
-#chat{min-height:170px;display:flex;flex-direction:column;gap:10px}.msg{padding:12px 14px;border-radius:14px;max-width:92%;line-height:1.45;white-space:pre-wrap}.bot{background:#293247;align-self:flex-start}.user{background:#24548a;align-self:flex-end}
-button{border:0;border-radius:12px;padding:13px 10px;color:white;background:#286fc0;font-weight:650;font-size:14px}
-button:disabled{opacity:.45}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}#listen{grid-column:1/-1;background:#176c51;font-size:16px;padding:16px}
-#stopListen{background:#a34d35}#stopVoice{background:#39445a}
-input{min-width:0;flex:1;padding:13px;border:1px solid #39445b;border-radius:11px;background:#111725;color:white;font-size:16px}
-.row{display:flex;gap:8px;margin-top:10px}.row button{padding-inline:18px}
-#status{font-size:14px;line-height:1.5}#diag{font-size:13px;line-height:1.55;color:#bac5d8;overflow-wrap:anywhere}
-</style></head>
-<body><main>
-<div class="head"><div class="logo">🍿</div><div><h1>CineBot</h1><div class="muted">Prueba de reconocimiento de voz</div></div></div>
-<section class="card"><strong>Estado</strong><p id="status">Comprobando compatibilidad…</p><div id="diag"></div></section>
-<section class="card" id="chat" aria-live="polite"><div class="msg bot">Hola. Pulsa «Hablar» y di «dime una película» o escribe un mensaje para probar el chat.</div></section>
-<section class="card">
-<div class="grid">
-<button id="listen">🎙️ Hablar</button>
-<button id="stopListen">■ Detener escucha</button>
-<button id="stopVoice">🔇 Detener voz</button>
-</div>
-<div class="row"><input id="typed" placeholder="Escribe aquí…"><button id="send">Enviar</button></div>
+:root {
+  color-scheme: dark;
+  --bg: #070b16;
+  --muted: #9ba9c2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    #17264a 0%,
+    #0b1225 35%,
+    var(--bg) 72%
+  );
+  color: #f5f7ff;
+  font-family: system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .18;
+  background-image:
+    linear-gradient(rgba(133,164,255,.08) 1px, transparent 1px),
+    linear-gradient(90deg,rgba(133,164,255,.08) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.app {
+  position: relative;
+  width: min(100%, 600px);
+  min-height: 100vh;
+  margin: auto;
+  padding: 25px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-icon {
+  height: 40px;
+  width: 40px;
+  border: 1px solid #5a8dff66;
+  border-radius: 14px;
+  background: linear-gradient(145deg,#1c3768,#171b3c);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.brand-sub {
+  font-size: 10px;
+  color: #8e9bb8;
+  letter-spacing: 1.8px;
+}
+
+.online {
+  font-size: 11px;
+  color: #9fe8d0;
+  border: 1px solid #60d9b344;
+  background: #48d5a012;
+  border-radius: 30px;
+  padding: 7px 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #61e5b1;
+  box-shadow: 0 0 9px #61e5b1;
+}
+
+.center {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 0;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #91a5d0;
+  font-weight: 700;
+}
+
+/* ESFERA */
+
+.orb-wrap {
+  position: relative;
+  width: min(72vw, 300px);
+  height: min(72vw, 300px);
+  display: grid;
+  place-items: center;
+  margin: 25px 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ring {
+  position: absolute;
+  border: 1px solid #6caaff30;
+  border-radius: 50%;
+  inset: 5%;
+  animation: rotate 18s linear infinite;
+}
+
+.ring.r2 {
+  inset: 13%;
+  border-color: #b38cff33;
+  border-style: dashed;
+  animation: rotate 28s linear infinite reverse;
+}
+
+.ring.r3 {
+  inset: -3%;
+  border-color: #61e8ff20;
+  transform: rotateX(65deg) rotateZ(-18deg);
+}
+
+.ring::before,
+.ring::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #75eaff;
+  box-shadow: 0 0 15px #75eaff;
+  top: 16%;
+  left: 18%;
+}
+
+.ring::after {
+  width: 5px;
+  height: 5px;
+  background: #b48cff;
+  top: auto;
+  left: auto;
+  right: 12%;
+  bottom: 22%;
+}
+
+.orb {
+  position: relative;
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 27%,
+    #e2ffff 0%,
+    #83edff 5%,
+    #4d9fff 17%,
+    #4856cf 42%,
+    #29245f 68%,
+    #10152f 100%
+  );
+
+  box-shadow:
+    inset -15px -20px 35px #080c25,
+    inset 9px 8px 25px #d6ffffa8,
+    0 0 30px #4f8fffaa,
+    0 0 75px #517eff55,
+    0 0 125px #5a6cff30;
+
+  transition: .3s;
+}
+
+.orb::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    transparent,
+    #c8ffff9c,
+    transparent,
+    #b9a6ff88,
+    transparent
+  );
+  filter: blur(8px);
+  animation: rotate 7s linear infinite;
+}
+
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 18% 24% 44% 17%;
+  border-radius: 50%;
+  background: linear-gradient(145deg,#fff9,#ffffff00);
+  filter: blur(8px);
+  transform: rotate(-28deg);
+}
+
+/* ESTADOS DE LA ESFERA */
+
+.orb-wrap.listening .orb {
+  animation: pulseListen 1.35s ease-in-out infinite;
+  box-shadow:
+    0 0 45px #55eaff,
+    0 0 100px #38caff88,
+    0 0 150px #438bff55;
+}
+
+.orb-wrap.speaking .orb {
+  animation: pulseSpeak .65s ease-in-out infinite alternate;
+  box-shadow:
+    0 0 45px #9e8bff,
+    0 0 100px #755dff99,
+    0 0 150px #438bff55;
+}
+
+.orb-wrap.thinking .orb {
+  animation: think 1.1s ease-in-out infinite;
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseListen {
+  50% { transform: scale(1.075); }
+}
+
+@keyframes pulseSpeak {
+  to { transform: scale(1.065); }
+}
+
+@keyframes think {
+  50% {
+    transform: scale(.96);
+    filter: hue-rotate(30deg);
+  }
+}
+
+/* TEXTOS */
+
+.state {
+  font-size: 21px;
+  font-weight: 650;
+  margin: 0 0 8px;
+}
+
+.hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 310px;
+  min-height: 40px;
+}
+
+.transcript {
+  margin-top: 13px;
+  font-size: 13px;
+  color: #d4e8ff;
+  line-height: 1.5;
+}
+
+.wave {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+  opacity: 0;
+}
+
+.wave.active {
+  opacity: 1;
+}
+
+.wave i {
+  display: block;
+  width: 3px;
+  height: 7px;
+  border-radius: 5px;
+  background: linear-gradient(#7ceaff,#9c83ff);
+  animation: wave .7s ease-in-out infinite alternate;
+}
+
+.wave i:nth-child(2n) { animation-delay: .15s; }
+.wave i:nth-child(3n) { animation-delay: .3s; }
+
+@keyframes wave {
+  to { height: 23px; }
+}
+
+/* BOTONES */
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.action {
+  border: 1px solid #ffffff20;
+  background: #ffffff0a;
+  color: #e6edff;
+  border-radius: 30px;
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.action:active {
+  background: #ffffff20;
+}
+
+.mic-hint {
+  font-size: 11px;
+  color: #7788a8;
+  margin-top: 15px;
+}
+
+/* CONFIGURACIÓN */
+
+.settings {
+  width: 100%;
+  border: 1px solid #ffffff18;
+  background: linear-gradient(145deg,#151d32dd,#101729dd);
+  border-radius: 18px;
+  padding: 15px;
+  margin-top: 20px;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.settings-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #dce6ff;
+}
+
+.settings-note {
+  font-size: 10px;
+  color: #8392b1;
+}
+
+label {
+  font-size: 11px;
+  color: #aab8d2;
+  display: block;
+  margin-bottom: 7px;
+}
+
+select {
+  width: 100%;
+  background: #0b1222;
+  color: #edf4ff;
+  border: 1px solid #34415e;
+  border-radius: 11px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.footer {
+  font-size: 10px;
+  color: #8290ad;
+  text-align: center;
+  margin-top: 14px;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+<header class="top">
+  <div class="brand">
+    <div class="brand-icon">✦</div>
+    <div>
+      <div class="brand-name">CineBot</div>
+      <div class="brand-sub">VOICE MOVIE ASSISTANT</div>
+    </div>
+  </div>
+
+  <div class="online">
+    <span class="dot"></span> EN LÍNEA
+  </div>
+</header>
+
+<section class="center">
+
+  <div class="eyebrow">TU ASISTENTE PERSONAL</div>
+
+  <div class="orb-wrap" id="orb" role="button" tabindex="0">
+    <div class="ring"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3"></div>
+    <div class="orb"></div>
+  </div>
+
+  <h1 class="state" id="state">
+    Estoy aquí para ti
+  </h1>
+
+  <div class="hint" id="hint">
+    Toca la esfera y dime qué tipo de película te gustaría ver.
+  </div>
+
+  <div class="transcript" id="transcript"></div>
+
+  <div class="wave" id="wave">
+    <i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i>
+  </div>
+
+  <div class="actions">
+    <button class="action" id="stopBtn">■ Detener</button>
+    <button class="action" id="againBtn">↻ Repetir respuesta</button>
+  </div>
+
+  <div class="mic-hint">
+    TOCA LA ESFERA PARA HABLAR · RESPUESTAS POR VOZ
+  </div>
+
 </section>
-<p class="muted">Nota: el reconocimiento de voz necesita que el navegador lo soporte y, normalmente, que la página esté abierta desde una dirección HTTPS. El permiso general del micrófono no garantiza que SpeechRecognition esté disponible.</p>
+
+<section class="settings">
+
+  <div class="settings-head">
+    <div class="settings-title">⚙ CONFIGURACIÓN DE VOZ</div>
+    <div class="settings-note" id="voiceCount">Cargando voces…</div>
+  </div>
+
+  <label for="voiceSelect">Voz del asistente</label>
+
+  <select id="voiceSelect">
+    <option value="">Automática (voz del dispositivo)</option>
+  </select>
+
+  <div class="footer" id="voiceHelp">
+    Las voces disponibles dependen del navegador y de las voces instaladas en tu teléfono.
+  </div>
+
+</section>
+
+<div class="footer">
+  CineBot · Recomendaciones automatizadas
+</div>
+
 </main>
+
 <script>
-const $=id=>document.getElementById(id);
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null, speaking=false, lastReply="";
-function status(s){$("status").textContent=s}
-function diagnostic(){
- const secure=window.isSecureContext;
- $("diag").textContent=
-  "Navegador: "+navigator.userAgent+"\n"+
-  "Contexto seguro (HTTPS/localhost): "+(secure?"Sí":"No")+"\n"+
-  "Reconocimiento de voz (SpeechRecognition): "+(SR?"Disponible":"No detectado")+"\n"+
-  "Síntesis de voz (SpeechSynthesis): "+("speechSynthesis"in window?"Disponible":"No detectada")+"\n"+
-  "Dirección: "+location.protocol;
- if(!SR) status("Este navegador no ofrece la función de reconocimiento de voz en esta página.");
- else if(!secure) status("El archivo está abierto localmente. Prueba desde una página HTTPS para habilitar el reconocimiento.");
- else status("Reconocimiento detectado. Pulsa Hablar para probar.");
-}
-function add(t,who){let d=document.createElement("div");d.className="msg "+who;d.textContent=t;$("chat").appendChild(d);d.scrollIntoView({block:"nearest"});}
-const movies=[
- ["Interestelar","ciencia ficción","Una aventura espacial emocionante."],
- ["Hereditary","terror","Una historia de terror psicológico inquietante."],
- ["John Wick","acción","Un thriller de acción intenso."],
- ["Shrek","comedia","Una comedia divertida para toda la familia."]
+
+const $ = id => document.getElementById(id);
+
+const Recognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognizer = null;
+let currentState = "idle";
+let lastReply = "";
+let voices = [];
+let selectedVoice = null;
+let lastMovie = null;
+
+/* CATÁLOGO DE PRUEBA */
+
+const movies = [
+
+  {
+    title: "Interestelar",
+    year: 2014,
+    genre: "ciencia ficción",
+    description: "Una aventura espacial emocionante sobre el futuro de la humanidad."
+  },
+
+  {
+    title: "Hereditary",
+    year: 2018,
+    genre: "terror",
+    description: "Una película de terror psicológico inquietante y perturbadora."
+  },
+
+  {
+    title: "John Wick",
+    year: 2014,
+    genre: "acción",
+    description: "Un thriller de acción intenso, con espectaculares escenas de combate."
+  },
+
+  {
+    title: "Shrek",
+    year: 2001,
+    genre: "comedia",
+    description: "Una comedia divertida y una aventura para toda la familia."
+  },
+
+  {
+    title: "El origen",
+    year: 2010,
+    genre: "ciencia ficción",
+    description: "Un thriller fascinante que juega con los sueños y la realidad."
+  },
+
+  {
+    title: "Un lugar en silencio",
+    year: 2018,
+    genre: "terror",
+    description: "Una familia lucha por sobrevivir en un mundo donde el ruido puede ser mortal."
+  },
+
+  {
+    title: "Mad Max: Furia en el camino",
+    year: 2015,
+    genre: "acción",
+    description: "Una aventura postapocalíptica llena de persecuciones y adrenalina."
+  },
+
+  {
+    title: "¿Y dónde están las rubias?",
+    year: 2004,
+    genre: "comedia",
+    description: "Una comedia disparatada para pasar un buen rato."
+  }
+
 ];
-let last=-1;
-function recommendation(genre){
- let a=movies.map((m,i)=>({...{m,i}})).filter(x=>!genre||x.m[1]===genre);
- if(!a.length)return "Todavía no tengo películas de ese género en esta pequeña prueba.";
- let pool=a.filter(x=>x.i!==last);if(!pool.length)pool=a;
- let pick=pool[Math.floor(Math.random()*pool.length)];last=pick.i;
- return "Te recomiendo "+pick.m[0]+". Es de "+pick.m[1]+". "+pick.m[2]+" ¿Quieres otra?";
+
+/* ESTADOS DE LA INTERFAZ */
+
+function setState(state, title, description) {
+
+  currentState = state;
+
+  $("orb").className =
+    "orb-wrap " + (state === "idle" ? "" : state);
+
+  $("state").textContent = title;
+  $("hint").textContent = description;
+
+  $("wave").classList.toggle(
+    "active",
+    state === "listening" || state === "speaking"
+  );
+
 }
-function say(t){lastReply=t;if(!("speechSynthesis"in window))return;window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="es-MX";u.onstart=()=>speaking=true;u.onend=()=>speaking=false;u.onerror=()=>speaking=false;window.speechSynthesis.speak(u);}
-function answer(raw){
- add(raw,"user");let t=raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");let r;
- if(/hola|buenas/.test(t))r="¡Hola! ¿Qué tipo de película te gustaría ver?";
- else if(/terror|miedo|aterradora/.test(t))r=recommendation("terror");
- else if(/accion|peleas/.test(t))r=recommendation("acción");
- else if(/comedia|graciosa|reir/.test(t))r=recommendation("comedia");
- else if(/otra|dame otra|ya la vi|una mas/.test(t))r=recommendation();
- else if(/pelicula|recomiend|sorprend|quiero ver|cualquiera/.test(t))r=recommendation();
- else if(/gracias/.test(t))r="¡De nada! Cuando quieras te recomiendo otra.";
- else r="No entendí. Puedes decir «dime una película», «algo de terror» o «dame otra».";
- add(r,"bot");say(r);
+
+/* VOCES DISPONIBLES */
+
+function loadVoices() {
+
+  if (!("speechSynthesis" in window)) {
+    $("voiceCount").textContent = "No disponible";
+    return;
+  }
+
+  voices = speechSynthesis.getVoices();
+
+  const select = $("voiceSelect");
+  const old = select.value;
+
+  select.innerHTML = "";
+
+  const defaultOption = document.createElement("option");
+
+  defaultOption.value = "";
+  defaultOption.textContent = "Automática (voz del dispositivo)";
+
+  select.appendChild(defaultOption);
+
+  const spanish = voices.filter(v =>
+    /^es([_-]|$)/i.test(v.lang)
+  );
+
+  const list = spanish.length ? spanish : voices;
+
+  list.forEach(v => {
+
+    const option = document.createElement("option");
+
+    option.value = String(voices.indexOf(v));
+
+    option.textContent =
+      v.name + " · " + v.lang;
+
+    select.appendChild(option);
+
+  });
+
+  if (old && [...select.options].some(o => o.value === old)) {
+    select.value = old;
+  }
+
+  $("voiceCount").textContent =
+    spanish.length + " voces en español";
+
+  $("voiceHelp").textContent =
+    spanish.length
+      ? "Puedes cambiar entre las voces en español disponibles en tu teléfono."
+      : "No se detectaron voces en español. Se usará la voz predeterminada del dispositivo.";
+
 }
-function start(){
- if(!SR){status("No se puede escuchar: SpeechRecognition no está disponible en este navegador o contexto.");return;}
- if(!window.isSecureContext){status("No se puede iniciar el reconocimiento desde este archivo local. Necesitamos abrirlo desde HTTPS.");return;}
- try{
-  if(rec){try{rec.abort()}catch(e){}}
-  rec=new SR();rec.lang="es-PE";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  let finalText="";
-  rec.onstart=()=>{status("🎙️ Escuchando… habla ahora.");$("listen").textContent="🎙️ Escuchando…";};
-  rec.onresult=e=>{
-   let interim="";
-   for(let i=e.resultIndex;i<e.results.length;i++){
-    let phrase=e.results[i][0].transcript;
-    if(e.results[i].isFinal)finalText+=phrase;else interim+=phrase;
-   }
-   if(interim)status("Te escucho: "+interim);
-   if(finalText.trim()){let v=finalText.trim();finalText="";$("typed").value="";answer(v);}
+
+if ("speechSynthesis" in window) {
+
+  loadVoices();
+
+  speechSynthesis.onvoiceschanged = loadVoices;
+
+}
+
+$("voiceSelect").addEventListener("change", () => {
+
+  const index = $("voiceSelect").value;
+
+  selectedVoice =
+    index === ""
+      ? null
+      : voices[Number(index)] || null;
+
+});
+
+/* RESPUESTA HABLADA */
+
+function speak(text) {
+
+  if (!("speechSynthesis" in window)) {
+
+    setState(
+      "idle",
+      "Voz no disponible",
+      "Este navegador no ofrece síntesis de voz."
+    );
+
+    return;
+
+  }
+
+  lastReply = text;
+
+  speechSynthesis.cancel();
+
+  const utterance =
+    new SpeechSynthesisUtterance(text);
+
+  utterance.lang =
+    selectedVoice?.lang || "es-MX";
+
+  utterance.rate = 0.98;
+  utterance.pitch = 1.02;
+
+  if (selectedVoice) {
+    utterance.voice = selectedVoice;
+  }
+
+  utterance.onstart = () => {
+
+    setState(
+      "speaking",
+      "Estoy respondiendo…",
+      "Escucha mi recomendación."
+    );
+
   };
-  rec.onerror=e=>{
-   const messages={ "not-allowed":"Permiso de micrófono o reconocimiento denegado por el navegador.","service-not-allowed":"El servicio de reconocimiento de voz no está permitido.","audio-capture":"No se detecta un micrófono disponible.","no-speech":"No detecté voz. Inténtalo de nuevo.","network":"El servicio de reconocimiento tuvo un problema de red.","aborted":"La escucha fue detenida."};
-   status("Error de reconocimiento: "+(messages[e.error]||e.error)+" (código: "+e.error+")");
+
+  utterance.onend = () => {
+
+    setState(
+      "idle",
+      "¿Qué te gustaría ver ahora?",
+      "Toca la esfera para hablar de nuevo."
+    );
+
   };
-  rec.onend=()=>{$("listen").textContent="🎙️ Hablar";if($("status").textContent.includes("Escuchando"))status("Escucha finalizada.");};
-  rec.start();
- }catch(e){status("No se pudo iniciar: "+e.message);}
+
+  utterance.onerror = () => {
+
+    setState(
+      "idle",
+      "Estoy aquí para ti",
+      "Toca la esfera para intentarlo otra vez."
+    );
+
+  };
+
+  speechSynthesis.speak(utterance);
+
 }
-$("listen").onclick=start;
-$("stopListen").onclick=()=>{if(rec){try{rec.stop();status("Deteniendo escucha…");}catch(e){status("No había una escucha activa.");}}else status("No hay una escucha activa.");};
-$("stopVoice").onclick=()=>{if("speechSynthesis"in window)window.speechSynthesis.cancel();status("Voz del asistente detenida.");};
-$("send").onclick=()=>{let v=$("typed").value.trim();if(v){$("typed").value="";answer(v);}};
-$("typed").addEventListener("keydown",e=>{if(e.key==="Enter")$("send").click();});
-diagnostic();
-</script></body></html>
+
+/* RECOMENDACIONES */
+
+function pick(list) {
+
+  let pool = list.filter(movie =>
+    movie !== lastMovie
+  );
+
+  if (!pool.length) {
+    pool = list;
+  }
+
+  const movie =
+    pool[Math.floor(Math.random() * pool.length)];
+
+  lastMovie = movie;
+
+  return movie;
+
+}
+
+function recommend(genre = null) {
+
+  const list = genre
+    ? movies.filter(movie => movie.genre === genre)
+    : movies;
+
+  if (!list.length) {
+
+    return "Todavía no tengo películas de ese género en mi catálogo.";
+
+  }
+
+  const movie = pick(list);
+
+  return (
+    "Tengo una buena recomendación para ti. " +
+    movie.title +
+    ", del año " +
+    movie.year +
+    ". Es de " +
+    movie.genre +
+    ". " +
+    movie.description +
+    " ¿Quieres que busque otra?"
+  );
+
+}
+
+/* INTERPRETACIÓN DE FRASES */
+
+function interpret(raw) {
+
+  const text = raw
+    .toLocaleLowerCase("es")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+  if (/\b(hola|buenas|buenos dias|buenas tardes|buenas noches)\b/.test(text)) {
+
+    return "¡Hola! Me alegra acompañarte. ¿Qué tipo de película te gustaría ver?";
+
+  }
+
+  if (/\b(otra|dame otra|otra mas|una mas|ya la vi|la vi|siguiente)\b/.test(text)) {
+
+    return recommend();
+
+  }
+
+  if (/\b(terror|miedo|aterradora|espanto|suspenso)\b/.test(text)) {
+
+    return recommend("terror");
+
+  }
+
+  if (/\b(accion|peleas|adrenalina)\b/.test(text)) {
+
+    return recommend("acción");
+
+  }
+
+  if (/\b(comedia|graciosa|reir|divertida)\b/.test(text)) {
+
+    return recommend("comedia");
+
+  }
+
+  if (/\b(ciencia ficcion|espacio|futurista)\b/.test(text)) {
+
+    return recommend("ciencia ficción");
+
+  }
+
+  if (/\b(gracias|muchas gracias)\b/.test(text)) {
+
+    return "¡De nada! Aquí estaré cuando quieras descubrir otra película.";
+
+  }
+
+  if (/\b(pelicula|recomiend|sorprend|quiero ver|cualquiera|dime algo|que veo)\b/.test(text)) {
+
+    return recommend();
+
+  }
+
+  return "No estoy segura de haber entendido. Puedes pedirme una película, decirme un género o simplemente decir: sorpréndeme.";
+
+}
+
+/* PROCESAR VOZ */
+
+function handleSpeech(text) {
+
+  $("transcript").textContent =
+    "Has dicho: «" + text + "»";
+
+  setState(
+    "thinking",
+    "Estoy pensando…",
+    "Estoy buscando una película en mi catálogo."
+  );
+
+  const reply = interpret(text);
+
+  setTimeout(() => speak(reply), 450);
+
+}
+
+/* INICIAR MICRÓFONO */
+
+function startListening() {
+
+  if (!Recognition) {
+
+    setState(
+      "idle",
+      "Voz no compatible",
+      "Este navegador no ofrece reconocimiento de voz. Prueba Chrome actualizado en Android."
+    );
+
+    return;
+
+  }
+
+  if (!window.isSecureContext) {
+
+    setState(
+      "idle",
+      "Se necesita HTTPS",
+      "Abre CineBot desde su dirección HTTPS de GitHub Pages."
+    );
+
+    return;
+
+  }
+
+  try {
+
+    if (recognizer) {
+
+      try {
+        recognizer.abort();
+      } catch(e) {}
+
+    }
+
+    recognizer = new Recognition();
+
+    recognizer.lang = "es-PE";
+    recognizer.interimResults = true;
+    recognizer.continuous = false;
+    recognizer.maxAlternatives = 1;
+
+    let finalText = "";
+
+    recognizer.onstart = () => {
+
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+      }
+
+      $("transcript").textContent = "";
+
+      setState(
+        "listening",
+        "Te estoy escuchando…",
+        "Habla con naturalidad. Cuando termines, procesaré tu petición."
+      );
+
+    };
+
+    recognizer.onresult = event => {
+
+      let interim = "";
+
+      for (
+        let i = event.resultIndex;
+        i < event.results.length;
+        i++
+      ) {
+
+        const phrase =
+          event.results[i][0].transcript;
+
+        if (event.results[i].isFinal) {
+          finalText += phrase;
+        } else {
+          interim += phrase;
+        }
+
+      }
+
+      if (interim) {
+        $("transcript").textContent = "«" + interim + "»";
+      }
+
+      if (finalText.trim()) {
+
+        const value = finalText.trim();
+
+        finalText = "";
+
+        handleSpeech(value);
+
+      }
+
+    };
+
+    recognizer.onerror = event => {
+
+      const errors = {
+
+        "not-allowed":
+          "Chrome no permitió el reconocimiento. Revisa el permiso del sitio y del micrófono.",
+
+        "service-not-allowed":
+          "El servicio de reconocimiento de voz no está permitido.",
+
+        "audio-capture":
+          "No se detectó un micrófono.",
+
+        "no-speech":
+          "No detecté voz. Toca la esfera e inténtalo otra vez.",
+
+        "network":
+          "El servicio de reconocimiento tuvo un problema de conexión.",
+
+        "aborted":
+          "La escucha se detuvo."
+
+      };
+
+      setState(
+        "idle",
+        "No pude escucharte",
+        errors[event.error] || ("Error: " + event.error)
+      );
+
+    };
+
+    recognizer.onend = () => {
+
+      if (currentState === "listening") {
+
+        setState(
+          "idle",
+          "Estoy aquí para ti",
+          "Toca la esfera para volver a hablar."
+        );
+
+      }
+
+    };
+
+    recognizer.start();
+
+  } catch(error) {
+
+    setState(
+      "idle",
+      "No pude iniciar el micrófono",
+      error.message
+    );
+
+  }
+
+}
+
+/* INTERACCIÓN CON LA ESFERA */
+
+function toggleOrb() {
+
+  if (currentState === "listening") {
+
+    try {
+      recognizer?.stop();
+    } catch(e) {}
+
+    return;
+
+  }
+
+  if (currentState === "speaking") {
+
+    speechSynthesis.cancel();
+
+    setState(
+      "idle",
+      "Estoy aquí para ti",
+      "Toca la esfera para hablar."
+    );
+
+    return;
+
+  }
+
+  startListening();
+
+}
+
+$("orb").addEventListener("click", toggleOrb);
+
+$("orb").addEventListener("keydown", event => {
+
+  if (event.key === "Enter" || event.key === " ") {
+
+    event.preventDefault();
+
+    toggleOrb();
+
+  }
+
+});
+
+/* DETENER TODO */
+
+$("stopBtn").addEventListener("click", () => {
+
+  try {
+    recognizer?.stop();
+  } catch(e) {}
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  setState(
+    "idle",
+    "Estoy aquí para ti",
+    "Toca la esfera para hablar."
+  );
+
+});
+
+/* REPETIR RESPUESTA */
+
+$("againBtn").addEventListener("click", () => {
+
+  if (lastReply) {
+
+    speak(lastReply);
+
+  } else {
+
+    speak(
+      "Hola, soy CineBot. Toca la esfera y dime qué película te gustaría ver."
+    );
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
