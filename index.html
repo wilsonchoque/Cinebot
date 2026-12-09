@@ -1,320 +1,1123 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<title>CineBot | RAVE Películas</title>
+
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+:root{
+  --bg:#0b0d12;
+  --panel:#131720;
+  --border:#252c39;
+  --text:#edf1f8;
+  --muted:#8994a7;
+  --blue:#5799f7;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  padding: 24px 16px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #0b1020;
-  color: #eef3ff;
-  font-family: Arial, sans-serif;
+body{
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  padding:25px 15px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  display:flex;
+  justify-content:center;
 }
 
-.app {
-  width: 100%;
-  max-width: 440px;
-  text-align: center;
+.app{
+  width:100%;
+  max-width:510px;
+  margin:auto;
+  min-width:0;
 }
 
-h1 {
-  font-size: 25px;
-  letter-spacing: 3px;
-  margin: 0;
-  font-weight: 600;
+header{text-align:center}
+
+.logo{
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:4px;
 }
 
-.sub {
-  color: #8290a9;
-  font-size: 11px;
-  letter-spacing: 2px;
-  margin-top: 8px;
+.subtitle{
+  margin-top:7px;
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
 }
 
-.status {
-  margin-top: 35px;
-  min-height: 20px;
-  color: #9baac2;
-  font-size: 13px;
+.status{
+  text-align:center;
+  margin-top:35px;
+  min-height:18px;
+  font-size:13px;
+  color:var(--muted);
 }
 
-.orb {
-  width: 112px;
-  height: 112px;
-  margin: 25px auto;
-  border-radius: 50%;
-  cursor: pointer;
-  background: radial-gradient(
-    circle at 35% 30%,
-    #c5f4ff 0%,
-    #65b8f5 28%,
-    #3978dc 62%,
-    #203c86 100%
+.orb{
+  width:116px;
+  height:116px;
+  margin:25px auto;
+  border-radius:50%;
+  cursor:pointer;
+  background:radial-gradient(
+    circle at 35% 28%,
+    #d3f6ff,
+    #75baf7 28%,
+    #3475d5 65%,
+    #192e62
   );
-  box-shadow: 0 0 35px #3978dc35;
-  transition: transform .25s ease, box-shadow .25s ease;
+  box-shadow:0 0 35px #3978dc30;
+  transition:transform .25s,box-shadow .25s;
 }
 
-.orb:hover {
-  transform: scale(1.04);
-  box-shadow: 0 0 45px #3978dc55;
+.orb:hover{
+  transform:scale(1.04);
 }
 
-.orb.listening {
-  animation: breathe 1.2s ease-in-out infinite;
+.orb.listening{
+  animation:breathe 1s infinite alternate;
 }
 
-.orb.speaking {
-  animation: breathe .8s ease-in-out infinite;
+.orb.speaking{
+  animation:breathe .65s infinite alternate;
 }
 
-.orb.thinking {
-  animation: breathe 1.8s ease-in-out infinite;
+.orb.thinking{
+  animation:breathe 1.5s infinite alternate;
 }
 
-@keyframes breathe {
-  50% {
-    transform: scale(1.07);
-    box-shadow: 0 0 45px #3978dc70;
+@keyframes breathe{
+  to{
+    transform:scale(1.07);
+    box-shadow:0 0 40px #438df866;
   }
 }
 
-#count {
-  font-size: 11px;
-  color: #71819c;
-  margin: 12px 0 25px;
+.catalog-count{
+  text-align:center;
+  color:#758197;
+  font-size:11px;
+  margin-bottom:25px;
 }
 
-.info {
-  background: #131b2c;
-  border: 1px solid #253149;
-  border-radius: 16px;
-  padding: 18px;
-  text-align: left;
-  min-height: 115px;
+.chat{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:18px;
+  min-height:110px;
 }
 
-.name {
-  font-size: 11px;
-  color: #79b8ff;
-  letter-spacing: 1px;
-  margin-bottom: 10px;
+.bot-label{
+  font-size:10px;
+  color:var(--blue);
+  letter-spacing:1px;
+  margin-bottom:10px;
 }
 
-#answer {
-  color: #e1e8f5;
-  font-size: 14px;
-  line-height: 1.7;
+#answer{
+  font-size:14px;
+  line-height:1.7;
+  color:#e1e6ef;
+  overflow-wrap:anywhere;
 }
 
-#transcript {
-  color: #8294b1;
-  font-size: 12px;
-  margin-top: 12px;
+#transcript{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:12px;
+  line-height:1.5;
 }
 
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 9px;
-  margin: 18px 0;
+.results{
+  display:grid;
+  gap:10px;
+  margin-top:14px;
 }
 
-button {
-  cursor: pointer;
-  border: 1px solid #30405c;
-  background: #18243a;
-  color: #eaf1ff;
-  border-radius: 10px;
-  padding: 11px 15px;
-  font-size: 13px;
-  transition: background .2s;
+.movie{
+  display:flex;
+  gap:13px;
+  padding:11px;
+  background:#131720;
+  border:1px solid var(--border);
+  border-radius:13px;
+  text-decoration:none;
+  color:inherit;
+  transition:border-color .2s,background .2s;
 }
 
-button:hover {
-  background: #243653;
+.movie:hover{
+  border-color:#527fbd;
+  background:#171e2b;
 }
 
-button.primary {
-  background: #286bd4;
-  border-color: #286bd4;
-  color: white;
+.movie img{
+  width:76px;
+  min-width:76px;
+  height:108px;
+  object-fit:cover;
+  border-radius:7px;
+  background:#252c39;
 }
 
-button.primary:hover {
-  background: #347ce9;
+.movie-info{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
 }
 
-.input-area {
-  display: flex;
-  gap: 8px;
+.movie-title{
+  font-size:14px;
+  font-weight:600;
+  line-height:1.4;
 }
 
-input, select {
-  font-family: inherit;
-  color: white;
-  background: #131b2c;
-  border: 1px solid #2a3850;
-  border-radius: 10px;
-  padding: 13px;
-  font-size: 13px;
-  outline: none;
+.movie-meta{
+  color:#8493a9;
+  font-size:11px;
+  margin-top:5px;
 }
 
-#question {
-  width: 100%;
-  min-width: 0;
-  margin: 0;
+.movie-description{
+  color:#aeb8c8;
+  font-size:12px;
+  line-height:1.5;
+  margin-top:8px;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
 }
 
-#question:focus {
-  border-color: #4389ee;
+.movie-reason{
+  color:#78b5ff;
+  font-size:11px;
+  margin-top:7px;
+  line-height:1.4;
 }
 
-#sendBtn {
-  flex-shrink: 0;
+.controls{
+  display:flex;
+  gap:8px;
+  margin:18px 0;
 }
 
-.voice-panel {
-  margin-top: 14px;
-  padding: 14px;
-  text-align: left;
-  background: #131b2c;
-  border: 1px solid #253149;
-  border-radius: 14px;
+button{
+  border:1px solid #303a4c;
+  background:#192130;
+  color:white;
+  border-radius:10px;
+  padding:11px 13px;
+  font-size:12px;
+  cursor:pointer;
 }
 
-.voice-panel > label,
-.voice-control label {
-  display: block;
-  color: #a9b9d2;
-  font-size: 12px;
-  margin-bottom: 7px;
+button:hover{
+  background:#25344b;
 }
 
-#voices {
-  width: 100%;
+button.primary{
+  background:#286bd4;
+  border-color:#286bd4;
 }
 
-.voice-adjustments {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 14px;
+button.primary:hover{
+  background:#347ce9;
 }
 
-.voice-control input {
-  width: 100%;
-  padding: 0;
-  accent-color: #4389ee;
+.controls button{
+  flex:1;
+  min-width:0;
 }
 
-#previewVoiceBtn {
-  width: 100%;
-  margin-top: 12px;
+.input-area{
+  display:flex;
+  gap:8px;
+  width:100%;
 }
 
-.voice-help {
-  font-size: 11px;
-  color: #7586a2;
-  line-height: 1.5;
-  margin-top: 10px;
+input,select{
+  color:white;
+  background:#131720;
+  border:1px solid #303a4c;
+  border-radius:10px;
+  padding:13px;
+  font-size:13px;
+  outline:none;
 }
 
-.small {
-  color: #66758f;
-  font-size: 11px;
-  margin-top: 20px;
+#question{
+  flex:1;
+  min-width:0;
 }
 
-@media(max-width: 380px) {
-  .controls {
-    gap: 6px;
-  }
+#question:focus,select:focus{
+  border-color:var(--blue);
+}
 
-  button {
-    padding: 10px;
-    font-size: 12px;
-  }
+.voice-panel{
+  margin-top:15px;
+  padding:15px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+}
+
+.voice-panel label{
+  display:block;
+  color:#aebbd0;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+#voices{width:100%}
+
+.voice-adjustments{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  margin-top:15px;
+}
+
+.voice-control input{
+  width:100%;
+  padding:0;
+  accent-color:var(--blue);
+}
+
+#previewVoiceBtn{
+  width:100%;
+  margin-top:12px;
+}
+
+.voice-help{
+  font-size:11px;
+  line-height:1.5;
+  color:#8491a5;
+  margin-top:10px;
+}
+
+.footer{
+  text-align:center;
+  color:#667185;
+  font-size:10px;
+  margin-top:20px;
+}
+
+@media(max-width:380px){
+  body{padding:20px 11px}
+  .orb{width:100px;height:100px}
+  .controls{gap:5px}
+  .controls button{padding:10px 5px;font-size:11px}
+  .chat{padding:14px}
+  .movie img{width:66px;min-width:66px;height:96px}
+}
+
+@media(max-width:300px){
+  .voice-adjustments{grid-template-columns:1fr}
 }
 </style>
+</head>
 
 <body>
 <div class="app">
 
-  <h1>CINEBOT</h1>
-  <div class="sub">TU COMPAÑERO DE PELÍCULAS</div>
+<header>
+  <div class="logo">CINEBOT</div>
+  <div class="subtitle">TU COMPAÑERO DE PELÍCULAS</div>
+</header>
 
-  <div class="status" id="status">
-    Preparando CineBot...
+<div class="status" id="status">Conectando con CineBot...</div>
+
+<div class="orb" id="orb" title="Toca para hablar"></div>
+
+<div class="catalog-count" id="count">
+  Preparando catálogo...
+</div>
+
+<div class="chat">
+  <div class="bot-label">CINEBOT</div>
+  <div id="answer">
+    ¡Hola! Soy CineBot. ¿Qué película te gustaría descubrir hoy?
   </div>
+  <div id="transcript"></div>
+</div>
 
-  <div class="orb" id="orb" title="Toca para hablar"></div>
+<div class="results" id="results"></div>
 
-  <div id="count">Conectando con el catálogo...</div>
+<div class="controls">
+  <button class="primary" id="listenBtn">🎙 Hablar</button>
+  <button id="stopBtn">⏹ Detener</button>
+  <button id="repeatBtn">🔊 Repetir</button>
+</div>
 
-  <div class="info">
-    <div class="name">CINEBOT</div>
-    <div id="answer">
-      ¡Hola! Soy CineBot. ¿Qué película te gustaría descubrir hoy?
-    </div>
-    <div id="transcript"></div>
-  </div>
+<div class="input-area">
+  <input id="question" placeholder="Escribe un mensaje..." autocomplete="off">
+  <button class="primary" id="sendBtn">Enviar</button>
+</div>
 
-  <div class="controls">
-    <button class="primary" id="listenBtn">🎙 Hablar</button>
-    <button id="stopBtn">Detener</button>
-    <button id="repeatBtn">🔊 Repetir</button>
-  </div>
+<div class="voice-panel">
+  <label for="voices">Voz de CineBot</label>
+  <select id="voices">
+    <option value="">Buscando voces...</option>
+  </select>
 
-  <div class="input-area">
-    <input
-      id="question"
-      placeholder="Escribe un mensaje..."
-      autocomplete="off"
-    >
-    <button class="primary" id="sendBtn">Enviar</button>
-  </div>
-
-  <div class="voice-panel">
-    <label for="voices">Voz de CineBot</label>
-    <select id="voices">
-      <option value="">Cargando voces...</option>
-    </select>
-
-    <div class="voice-adjustments">
-      <div class="voice-control">
-        <label for="voiceRate">
-          Velocidad: <span id="rateValue">0.95</span>
-        </label>
-        <input id="voiceRate" type="range"
-          min="0.75" max="1.25" step="0.05" value="0.95">
-      </div>
-
-      <div class="voice-control">
-        <label for="voicePitch">
-          Tono: <span id="pitchValue">1.05</span>
-        </label>
-        <input id="voicePitch" type="range"
-          min="0.75" max="1.35" step="0.05" value="1.05">
-      </div>
+  <div class="voice-adjustments">
+    <div class="voice-control">
+      <label for="voiceRate">
+        Velocidad: <span id="rateValue">0.95</span>
+      </label>
+      <input id="voiceRate" type="range"
+        min="0.75" max="1.25" step="0.05" value="0.95">
     </div>
 
-    <button id="previewVoiceBtn" type="button">
-      🔊 Probar esta voz
-    </button>
-
-    <div id="voiceHelp" class="voice-help">
-      Las voces disponibles dependen de tu dispositivo.
+    <div class="voice-control">
+      <label for="voicePitch">
+        Tono: <span id="pitchValue">1.05</span>
+      </label>
+      <input id="voicePitch" type="range"
+        min="0.75" max="1.35" step="0.05" value="1.05">
     </div>
   </div>
 
-  <div class="small">RAVE PELÍCULAS · CINEBOT</div>
+  <button id="previewVoiceBtn">🔊 Probar esta voz</button>
+
+  <div class="voice-help" id="voiceHelp">
+    Las voces dependen del navegador y del dispositivo.
+  </div>
+</div>
+
+<div class="footer">RAVE PELÍCULAS · CINEBOT</div>
 
 </div>
+
+<script>
+/* =========================================
+   CONFIGURACIÓN
+========================================= */
+
+// IMPORTANTE: reemplaza esta dirección por la URL
+// REAL de tu Worker cinebot-api.
+// No pongas aquí tu clave GEMINI_API_KEY.
+
+const API_BASE = "https://TU-WORKER.workers.dev";
+
+const $ = id => document.getElementById(id);
+
+let voices = [];
+let selectedVoice = null;
+let recognition = null;
+let lastAnswer = "";
+let voiceRate = 0.95;
+let voicePitch = 1.05;
+let busy = false;
+let catalogCount = 17;
+
+/* =========================================
+   INTERFAZ
+========================================= */
+
+function setStatus(message,state=""){
+  $("status").textContent = message;
+  $("orb").className = "orb " + state;
+}
+
+function showAnswer(message,question=""){
+  $("answer").textContent = message;
+  $("transcript").textContent = question
+    ? "Tú: " + question
+    : "";
+  lastAnswer = message;
+}
+
+function normalize(text){
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase()
+    .replace(/[^\w\s]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function includesAny(text,words){
+  return words.some(word => text.includes(normalize(word)));
+}
+
+/* =========================================
+   CONEXIÓN CON CLOUDFLARE WORKER
+========================================= */
+
+async function apiRequest(endpoint,params={}){
+  const base = API_BASE.replace(/\/+$/,"");
+
+  if(base.includes("TU-WORKER")){
+    throw new Error(
+      "Falta configurar la dirección de tu Worker en API_BASE."
+    );
+  }
+
+  const url = new URL(base + endpoint);
+
+  Object.entries(params).forEach(([key,value])=>{
+    if(value !== undefined && value !== null && value !== ""){
+      url.searchParams.set(key,value);
+    }
+  });
+
+  const response = await fetch(url.toString(),{
+    method:"GET",
+    headers:{"Accept":"application/json"}
+  });
+
+  if(!response.ok){
+    throw new Error("Error de conexión con CineBot: HTTP " + response.status);
+  }
+
+  const data = await response.json();
+
+  if(data.success === false){
+    throw new Error(data.error || "La API no pudo completar la consulta.");
+  }
+
+  return data;
+}
+
+/* =========================================
+   CATÁLOGO
+========================================= */
+
+async function loadCatalog(){
+  try{
+    setStatus("Conectando con el catálogo...","thinking");
+
+    // Consulta pequeña para comprobar la conexión.
+    const data = await apiRequest("/api/buscar",{
+      q:"Dark",
+      limit:1
+    });
+
+    $("count").textContent =
+      "Catálogo conectado · " + catalogCount + " publicaciones";
+
+    setStatus("Estoy listo para conversar contigo.");
+
+    showAnswer(
+      "¡Hola! Ya estoy conectado con el catálogo de RAVE. Puedes preguntarme por películas, series o pedirme recomendaciones."
+    );
+
+  }catch(error){
+    console.error(error);
+
+    $("count").textContent = "No se pudo comprobar el catálogo";
+
+    setStatus("No pude conectar con el servidor.");
+
+    showAnswer(
+      "Todavía no puedo acceder al catálogo. Comprueba la dirección de API_BASE y que tu Worker esté activo."
+    );
+  }
+}
+
+/* =========================================
+   TARJETAS DE PELÍCULAS
+========================================= */
+
+function createMovieCard(movie){
+  const card = document.createElement("a");
+  card.className = "movie";
+
+  const url = movie.url || "#";
+
+  card.href = url;
+
+  if(url !== "#"){
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+  }
+
+  const image = document.createElement("img");
+  image.alt = movie.titulo || "Póster";
+  image.loading = "lazy";
+  image.src = movie.imagen || movie.image || "";
+  image.onerror = () => {
+    image.style.visibility = "hidden";
+  };
+
+  const info = document.createElement("div");
+  info.className = "movie-info";
+
+  const title = document.createElement("div");
+  title.className = "movie-title";
+  title.textContent = movie.titulo || "Sin título";
+
+  const meta = document.createElement("div");
+  meta.className = "movie-meta";
+
+  const type = movie.tipo === "serie" ? "Serie" : "Película";
+  meta.textContent =
+    [type,movie.anio,movie.generos].filter(Boolean).join(" · ");
+
+  const description = document.createElement("div");
+  description.className = "movie-description";
+  description.textContent = movie.sinopsis || "Sin sinopsis disponible.";
+
+  info.append(title,meta,description);
+
+  if(movie.motivo_similitud){
+    const reason = document.createElement("div");
+    reason.className = "movie-reason";
+    reason.textContent = movie.motivo_similitud;
+    info.appendChild(reason);
+  }
+
+  card.append(image,info);
+  return card;
+}
+
+function showResults(items){
+  const container = $("results");
+  container.innerHTML = "";
+
+  items.forEach(movie=>{
+    container.appendChild(createMovieCard(movie));
+  });
+}
+
+/* =========================================
+   BÚSQUEDA DE TÍTULOS
+========================================= */
+
+async function searchTitle(query){
+  const data = await apiRequest("/api/buscar",{
+    q:query,
+    limit:5
+  });
+
+  return data.resultados || [];
+}
+
+/* =========================================
+   RECOMENDACIONES
+========================================= */
+
+const genres = {
+  terror:"Terror",
+  horror:"Terror",
+  miedo:"Terror",
+  accion:"Acción",
+  comedia:"Comedia",
+  romance:"Romance",
+  drama:"Drama",
+  misterio:"Misterio",
+  suspense:"Suspense",
+  suspenso:"Suspense",
+  fantasia:"Fantasía",
+  animacion:"Animación",
+  documental:"Documental"
+};
+
+function detectGenre(question){
+  const q = normalize(question);
+
+  for(const [word,genre] of Object.entries(genres)){
+    if(q.includes(word)) return genre;
+  }
+
+  if(q.includes("ciencia ficcion") || q.includes("espacio")){
+    return "Ciencia ficción";
+  }
+
+  return "";
+}
+
+async function recommendMovies(question){
+  const q = normalize(question);
+  const genre = detectGenre(question);
+
+  const type = includesAny(q,["series","serie"])
+    ? "serie"
+    : includesAny(q,["pelicula","peliculas"])
+      ? "pelicula"
+      : "";
+
+  const actorMatch = question.match(
+    /(?:actor|actriz|con|de)\s+([a-záéíóúñ ]{3,40})$/i
+  );
+
+  const params = {
+    genero:genre,
+    tipo:type,
+    limit:5
+  };
+
+  if(actorMatch && includesAny(q,["actor","actriz"])){
+    params.actor = actorMatch[1].trim();
+  }
+
+  const data = await apiRequest("/api/recomendar",params);
+  return data.resultados || [];
+}
+
+/* =========================================
+   TÍTULOS SIMILARES CON GEMINI
+========================================= */
+
+async function similarMovies(question){
+  // Primero buscamos el título en nuestro catálogo.
+  const found = await searchTitle(question);
+
+  if(!found.length){
+    return {reference:null,items:[]};
+  }
+
+  const reference = found[0];
+
+  const data = await apiRequest("/api/similares",{
+    titulo:reference.titulo,
+    limit:5
+  });
+
+  return {
+    reference,
+    items:data.resultados || [],
+    motor:data.motor || "local"
+  };
+}
+
+/* =========================================
+   CONVERSACIÓN
+========================================= */
+
+function extractTitle(question){
+  return question
+    .replace(/[¿?¡!.,]/g,"")
+    .replace(/^(busca|buscar|tienes|conoces|hablame de|cuentame de|de que trata|de que va)\s+/i,"")
+    .replace(/^(la pelicula|la serie|pelicula|serie)\s+/i,"")
+    .trim();
+}
+
+async function handleQuestion(original){
+  if(!original.trim() || busy) return;
+
+  busy = true;
+  $("results").innerHTML = "";
+
+  $("transcript").textContent = "Tú: " + original;
+  setStatus("Estoy pensando...","thinking");
+
+  const q = normalize(original);
+
+  try{
+
+    /* SALUDOS */
+
+    if(includesAny(q,[
+      "hola","buenas","buenos dias","buenas tardes",
+      "buenas noches","hey","que tal"
+    ])){
+      const answer =
+        "¡Hola! Qué gusto tenerte por aquí. ¿Qué te gustaría ver hoy?";
+
+      showAnswer(answer,original);
+      speak(answer);
+      return;
+    }
+
+    /* IDENTIDAD */
+
+    if(includesAny(q,[
+      "quien eres","como te llamas","que puedes hacer"
+    ])){
+      const answer =
+        "Soy CineBot, tu compañero de RAVE Películas. Puedo buscar películas, contarte sus historias y recomendarte títulos según tus gustos.";
+
+      showAnswer(answer,original);
+      speak(answer);
+      return;
+    }
+
+    /* AGRADECIMIENTOS */
+
+    if(includesAny(q,["gracias","muchas gracias"])){
+      const answer =
+        "¡De nada! Me alegra ayudarte. ¿Descubrimos otra película?";
+
+      showAnswer(answer,original);
+      speak(answer);
+      return;
+    }
+
+    /* DESPEDIDA */
+
+    if(includesAny(q,["adios","hasta luego","nos vemos","chao"])){
+      const answer =
+        "¡Hasta pronto! Aquí estaré cuando quieras descubrir otra película.";
+
+      showAnswer(answer,original);
+      speak(answer);
+      return;
+    }
+
+    /* TÍTULOS SIMILARES */
+
+    if(includesAny(q,[
+      "parecida a","parecido a","similar a",
+      "algo como","otra como","peliculas como",
+      "series como"
+    ])){
+      const title = extractTitle(original)
+        .replace(/.*?(parecida a|parecido a|similar a|algo como|otra como|peliculas como|series como)\s+/i,"")
+        .trim();
+
+      const result = await similarMovies(title);
+
+      if(!result.reference){
+        const answer =
+          "No encontré ese título en nuestro catálogo. ¿Puedes comprobar el nombre?";
+
+        showAnswer(answer,original);
+        speak(answer);
+        return;
+      }
+
+      if(result.items.length){
+        showResults(result.items);
+
+        const answer =
+          "Si te gustó " + result.reference.titulo +
+          ", he encontrado " + result.items.length +
+          " títulos que podrían interesarte. Estas recomendaciones han sido analizadas por nuestro sistema de similitud.";
+
+        showAnswer(answer,original);
+        speak(answer);
+      }else{
+        const answer =
+          "Encontré " + result.reference.titulo +
+          ", pero todavía no tengo otras coincidencias suficientemente buenas para recomendarte.";
+
+        showAnswer(answer,original);
+        speak(answer);
+      }
+
+      return;
+    }
+
+    /* RECOMENDACIONES POR GÉNERO O ACTOR */
+
+    if(includesAny(q,[
+      "recomiendame","recomienda","recomendacion",
+      "quiero ver","que puedo ver","sorprendeme",
+      "algo de","buscame algo","dame una pelicula",
+      "dame una serie","estoy aburrido","no se que ver",
+      "peliculas de","series de"
+    ])){
+      const items = await recommendMovies(original);
+
+      if(items.length){
+        showResults(items);
+
+        const answer =
+          "¡Tengo algunas opciones para ti! Encontré " +
+          items.length +
+          " títulos en nuestro catálogo. Échales un vistazo.";
+
+        showAnswer(answer,original);
+        speak(answer);
+      }else{
+        const answer =
+          "No encontré suficientes títulos para esa búsqueda. Podemos probar con otro género o tipo de contenido.";
+
+        showAnswer(answer,original);
+        speak(answer);
+      }
+
+      return;
+    }
+
+    /* BÚSQUEDA DE TÍTULO */
+
+    const title = extractTitle(original);
+    const items = await searchTitle(title || original);
+
+    if(items.length){
+      showResults(items);
+
+      const first = items[0];
+
+      const answer =
+        "¡Encontré " + items.length +
+        " resultados! " + first.titulo +
+        (first.anio ? ", del año " + first.anio : "") +
+        ". " + (first.sinopsis || "Puedes consultar su publicación en RAVE.");
+
+      showAnswer(answer,original);
+      speak(answer);
+      return;
+    }
+
+    const answer =
+      "No encontré ese título en nuestro catálogo. Prueba con otro nombre o dime qué género te gustaría ver.";
+
+    showAnswer(answer,original);
+    speak(answer);
+
+  }catch(error){
+    console.error("CineBot:",error);
+
+    const answer =
+      "He tenido un problema al consultar nuestro catálogo. Inténtalo nuevamente en un momento.";
+
+    showAnswer(answer,original);
+    speak(answer);
+
+  }finally{
+    busy = false;
+
+    if(!isSpeaking){
+      setStatus("Estoy aquí. ¿Qué buscamos ahora?");
+    }
+  }
+}
+
+/* =========================================
+   SÍNTESIS DE VOZ
+========================================= */
+
+let isSpeaking = false;
+
+function loadVoices(){
+  if(!("speechSynthesis" in window)){
+    $("voices").innerHTML =
+      '<option value="">Voz no compatible</option>';
+
+    $("voiceHelp").textContent =
+      "Tu navegador no admite síntesis de voz.";
+
+    return;
+  }
+
+  const available = speechSynthesis.getVoices();
+
+  if(!available.length){
+    $("voices").innerHTML =
+      '<option value="">Voces no disponibles todavía</option>';
+
+    $("voiceHelp").textContent =
+      "El navegador todavía no ha proporcionado sus voces. Puedes continuar utilizando el chat.";
+
+    return;
+  }
+
+  voices = available.filter(v =>
+    v.lang.toLowerCase().startsWith("es")
+  );
+
+  const select = $("voices");
+  select.innerHTML = "";
+
+  if(!voices.length){
+    select.innerHTML =
+      '<option value="">No hay voces en español</option>';
+
+    selectedVoice = null;
+    $("voiceHelp").textContent =
+      "No encontramos voces en español en este dispositivo.";
+
+    return;
+  }
+
+  voices.forEach((voice,index)=>{
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    select.appendChild(option);
+  });
+
+  if(!selectedVoice || !voices.includes(selectedVoice)){
+    selectedVoice =
+      voices.find(v=>v.lang.toLowerCase()==="es-mx") ||
+      voices.find(v=>v.lang.toLowerCase()==="es-pe") ||
+      voices[0];
+  }
+
+  select.value = voices.indexOf(selectedVoice);
+
+  $("voiceHelp").textContent =
+    voices.length + " voces en español disponibles.";
+}
+
+if("speechSynthesis" in window){
+  loadVoices();
+
+  speechSynthesis.addEventListener("voiceschanged",loadVoices);
+
+  setTimeout(loadVoices,1000);
+  setTimeout(loadVoices,3000);
+}
+
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.lang = selectedVoice?.lang || "es-MX";
+  utterance.rate = voiceRate;
+  utterance.pitch = voicePitch;
+
+  if(selectedVoice) utterance.voice = selectedVoice;
+
+  utterance.onstart = ()=>{
+    isSpeaking = true;
+    setStatus("Estoy hablando contigo...","speaking");
+  };
+
+  utterance.onend = ()=>{
+    isSpeaking = false;
+    setStatus("Estoy aquí. ¿Qué buscamos ahora?");
+  };
+
+  utterance.onerror = ()=>{
+    isSpeaking = false;
+    setStatus("Puedes continuar conversando.");
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+/* =========================================
+   RECONOCIMIENTO DE VOZ
+========================================= */
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if(SpeechRecognition){
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "es-PE";
+  recognition.interimResults = false;
+  recognition.continuous = false;
+
+  recognition.onstart = ()=>{
+    speechSynthesis.cancel();
+    isSpeaking = false;
+    setStatus("Te escucho...","listening");
+  };
+
+  recognition.onresult = event=>{
+    const text = event.results[0][0].transcript;
+    handleQuestion(text);
+  };
+
+  recognition.onerror = event=>{
+    if(event.error === "not-allowed"){
+      setStatus("Permite el acceso al micrófono.");
+    }else if(event.error === "no-speech"){
+      setStatus("No escuché nada. Inténtalo otra vez.");
+    }else{
+      setStatus("No pude reconocer tu voz.");
+    }
+  };
+
+  recognition.onend = ()=>{
+    if($("orb").classList.contains("listening")){
+      setStatus("Estoy aquí. ¿Qué buscamos ahora?");
+    }
+  };
+}
+
+/* =========================================
+   EVENTOS
+========================================= */
+
+function startListening(){
+  if(!recognition){
+    setStatus("El reconocimiento de voz no está disponible en este navegador.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  try{
+    recognition.start();
+  }catch(error){
+    setStatus("Espera un momento antes de volver a hablar.");
+  }
+}
+
+$("listenBtn").onclick = startListening;
+$("orb").onclick = startListening;
+
+$("stopBtn").onclick = ()=>{
+  if(recognition){
+    try{recognition.stop()}catch(e){}
+  }
+
+  if("speechSynthesis" in window){
+    speechSynthesis.cancel();
+  }
+
+  isSpeaking = false;
+  setStatus("De acuerdo, he detenido la reproducción.");
+};
+
+$("repeatBtn").onclick = ()=>{
+  if(lastAnswer) speak(lastAnswer);
+};
+
+$("sendBtn").onclick = ()=>{
+  const value = $("question").value.trim();
+
+  if(value){
+    $("question").value = "";
+    handleQuestion(value);
+  }
+};
+
+$("question").addEventListener("keydown",event=>{
+  if(event.key === "Enter"){
+    $("sendBtn").click();
+  }
+});
+
+$("voices").addEventListener("change",()=>{
+  selectedVoice = voices[Number($("voices").value)] || null;
+});
+
+$("voiceRate").addEventListener("input",()=>{
+  voiceRate = Number($("voiceRate").value);
+  $("rateValue").textContent = voiceRate.toFixed(2);
+});
+
+$("voicePitch").addEventListener("input",()=>{
+  voicePitch = Number($("voicePitch").value);
+  $("pitchValue").textContent = voicePitch.toFixed(2);
+});
+
+$("previewVoiceBtn").onclick = ()=>{
+  speak("¡Hola! Soy CineBot. ¿Qué película te gustaría descubrir hoy?");
+};
+
+/* =========================================
+   INICIAR
+========================================= */
+
+loadCatalog();
+
+</script>
 </body>
+</html>
